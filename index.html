@@ -1,879 +1,1211 @@
 <!doctype html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>KALCER RETAIL CORTEX — Service Modules</title>
+  <title>Kalcer Retail Cortex — Retail Service Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
     :root{
-      --bg:#071A17; --bg2:#0E2A25; --card:rgba(7,26,23,.78); --card2:rgba(14,42,37,.86);
-      --stroke:rgba(159,229,216,.22); --stroke2:rgba(159,229,216,.34);
-      --text:#E6FFFA; --muted:rgba(230,255,250,.72); --muted2:rgba(230,255,250,.56);
-      --brandA:#10B981; --brandB:#34D399; --brandC:#065F46;
-      --good:#22c55e; --warn:#f59e0b;
-      --r16:16px; --r18:18px; --r20:20px; --r22:22px;
-      --shadow:0 18px 55px rgba(0,0,0,.55); --shadow2:0 26px 75px rgba(0,0,0,.70);
-      --gutter:16px; --max:1100px; --floatingSize:54px;
+      --bg:#f6f7f9;
+      --bg-elev:#ffffff;
+      --bg-soft:#eef0f4;
+      --ink:#0f172a;
+      --ink-2:#475569;
+      --ink-3:#94a3b8;
+      --line:#e2e8f0;
+      --line-strong:#cbd5e1;
+      --accent:#0f766e;
+      --accent-2:#14b8a6;
+      --accent-soft:rgba(15,118,110,.09);
+      --ok:#10b981;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --radius:18px;
+      --radius-sm:12px;
+      --shadow-sm:0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.04);
+      --shadow-md:0 12px 32px rgba(15,23,42,.08);
+      --shadow-lg:0 24px 60px rgba(15,23,42,.16);
+      --max:1140px;
     }
-    html[data-theme="light"]{
-      --bg:#ECFDF5; --bg2:#F0FDF4; --card:rgba(255,255,255,.90); --card2:rgba(255,255,255,.98);
-      --stroke:rgba(6,95,70,.14); --stroke2:rgba(6,95,70,.20);
-      --text:#042F2E; --muted:rgba(4,47,46,.74); --muted2:rgba(4,47,46,.58);
-      --shadow:0 14px 38px rgba(2,6,23,.12); --shadow2:0 18px 46px rgba(2,6,23,.16);
+
+    html[data-theme="dark"]{
+      --bg:#0b0e14;
+      --bg-elev:#121722;
+      --bg-soft:#1a2130;
+      --ink:#f1f5f9;
+      --ink-2:#94a3b8;
+      --ink-3:#64748b;
+      --line:rgba(148,163,184,.14);
+      --line-strong:rgba(148,163,184,.26);
+      --accent:#2dd4bf;
+      --accent-2:#14b8a6;
+      --accent-soft:rgba(45,212,191,.12);
+      --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+      --shadow-md:0 16px 38px rgba(0,0,0,.42);
+      --shadow-lg:0 28px 70px rgba(0,0,0,.6);
     }
+
     *{box-sizing:border-box}
-    html,body{height:100%}
+    html{scroll-behavior:smooth}
     body{
-      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(1100px 650px at 20% 0%, rgba(124,58,237,.35), transparent 55%),
-        radial-gradient(900px 520px at 85% 15%, rgba(34,211,238,.26), transparent 58%),
-        radial-gradient(900px 620px at 55% 110%, rgba(76,29,149,.32), transparent 60%),
-        linear-gradient(180deg, var(--bg), var(--bg2));
-      overflow-x:hidden; padding-bottom:140px;
+      margin:0;
+      font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.55;
+      overflow-x:hidden;
+      padding-bottom:110px;
+      transition:background .25s ease, color .25s ease;
     }
-    .bg-grid{
-      position:fixed; inset:0; pointer-events:none; opacity:.16;
-      background-image:
-        linear-gradient(to right, rgba(129,140,248,.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(129,140,248,.22) 1px, transparent 1px);
-      background-size:52px 52px;
-      mask-image:radial-gradient(circle at 50% 10%, rgba(0,0,0,1), rgba(0,0,0,.2) 55%, rgba(0,0,0,0) 85%);
-      z-index:0;
+
+    /* Ambient live mesh background */
+    .ambient{
+      position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
     }
-    .container{width:100%; max-width:var(--max); margin:0 auto; padding-left:var(--gutter); padding-right:var(--gutter); position:relative; z-index:1;}
-    header{position:sticky; top:0; z-index:30; background:rgba(7,10,22,.55); backdrop-filter:blur(14px) saturate(1.2); border-bottom:1px solid var(--stroke);}
-    html[data-theme="light"] header{background:rgba(248,250,255,.72);}
-    .nav{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0;}
-    .brand{display:flex; align-items:center; gap:10px; min-width:0;}
-    .brand img{width:44px; height:44px; border-radius:14px; object-fit:contain; flex:0 0 auto; box-shadow:0 10px 28px rgba(0,0,0,.25); border:1px solid var(--stroke); background:rgba(255,255,255,.08); padding:6px;}
-    .brand-text{min-width:0; line-height:1.05}
-    .brand-title{font-family:Orbitron,Inter,sans-serif; font-weight:800; letter-spacing:.10em; text-transform:uppercase; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:linear-gradient(90deg, var(--brandB), var(--brandA)); -webkit-background-clip:text; background-clip:text; color:transparent;}
-    .brand-sub{margin-top:4px; font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    .menuBtn{width:46px; height:46px; border-radius:16px; border:1px solid var(--stroke2); background:rgba(255,255,255,.06); color:var(--text); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); cursor:pointer;}
-    html[data-theme="light"] .menuBtn{background:rgba(2,6,23,.04)}
-    .hero{padding:22px 0 12px;}
-    .pill{display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px; border:1px solid var(--stroke2); background:rgba(255,255,255,.06); color:var(--muted); font-weight:600; font-size:.88rem;}
-    .pill .dot{width:10px; height:10px; border-radius:999px; background:linear-gradient(135deg,var(--brandB),var(--brandA)); box-shadow:0 0 0 6px rgba(34,211,238,.12);}
-    .heroGrid{display:grid; grid-template-columns:1.25fr .75fr; gap:18px; align-items:start; margin-top:14px;}
-    @media (max-width:900px){.heroGrid{grid-template-columns:1fr; gap:14px;}}
-    .heroTitle{margin:10px 0 10px; font-family:Orbitron,Inter,sans-serif; font-weight:800; letter-spacing:.06em; text-transform:uppercase; line-height:1.06; font-size:2.35rem; text-wrap:balance; overflow-wrap:anywhere;}
-    @media (max-width:480px){.heroTitle{font-size:2.05rem; letter-spacing:.05em;}}
-    .heroTitle .accent{background:linear-gradient(90deg,var(--brandB),var(--brandA)); -webkit-background-clip:text; background-clip:text; color:transparent;}
-    .heroDesc{margin:0; color:var(--muted); font-size:1rem; line-height:1.7; max-width:56ch;}
-    .heroCards{display:grid; gap:10px;}
-    .miniCard{border:1px solid var(--stroke); background:var(--card); border-radius:var(--r20); box-shadow:var(--shadow); padding:14px;}
-    .miniCard h4{margin:0 0 6px; font-size:.98rem; font-weight:900; letter-spacing:.02em; text-transform:uppercase;}
-    .miniCard p{margin:0; color:var(--muted); font-size:.92rem; line-height:1.6;}
-    .section{padding:18px 0 10px;}
-    .section h2{margin:0 0 6px; font-size:1.35rem; font-weight:900; letter-spacing:.02em; text-transform:uppercase;}
-    .section .sub{margin:0 0 14px; color:var(--muted); line-height:1.65;}
-    .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;}
-    @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr);}}
-    @media (max-width:560px){.grid{grid-template-columns:1fr;}}
-    .card{border:1px solid var(--stroke); border-radius:var(--r20); background:radial-gradient(900px 220px at 10% 0%, rgba(34,211,238,.14), transparent 55%), var(--card); box-shadow:var(--shadow); overflow:hidden; position:relative;}
-    html[data-theme="light"] .card{background:radial-gradient(900px 220px at 10% 0%, rgba(124,58,237,.10), transparent 55%), var(--card);}
-    .cardTop{padding:14px 14px 10px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
-    .badge{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid var(--stroke2); background:rgba(255,255,255,.06); color:var(--muted); font-weight:900; font-size:.78rem; letter-spacing:.10em; text-transform:uppercase;}
-    .iconBox{width:44px; height:44px; border-radius:16px; display:flex; align-items:center; justify-content:center; border:1px solid var(--stroke2); background:linear-gradient(135deg, rgba(124,58,237,.20), rgba(34,211,238,.12)); box-shadow:0 14px 36px rgba(0,0,0,.25); flex:0 0 auto;}
-    .iconBox svg{width:22px; height:22px; opacity:.95}
-    .cardBody{padding:0 14px 14px;}
-    .cardTitle{margin:2px 0 6px; font-size:1.08rem; font-weight:1000; letter-spacing:.02em; text-transform:uppercase;}
-    .cardDesc{margin:0 0 12px; color:var(--muted); line-height:1.65; font-size:.94rem;}
-    .cardActions{display:grid; gap:10px; align-items:center;}
-    .btn{appearance:none; border:none; cursor:pointer; border-radius:16px; padding:12px 14px; font-weight:900; font-size:.95rem; letter-spacing:.01em; display:inline-flex; align-items:center; justify-content:center; gap:10px; transition:transform .12s ease, opacity .12s ease; user-select:none; width:100%;}
-    .btn:active{transform:translateY(1px)}
-    .btnPrimary{color:#061026; background:linear-gradient(90deg,var(--brandB),var(--brandA)); box-shadow:var(--shadow);}
-    .btnGhost{color:var(--text); background:rgba(255,255,255,.06); border:1px solid var(--stroke2);}
-    html[data-theme="light"] .btnGhost{background:rgba(2,6,23,.04)}
-    .testiWrap{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;}
-    @media (max-width:900px){.testiWrap{grid-template-columns:1fr;}}
-    .testi{border:1px solid var(--stroke); background:var(--card); border-radius:var(--r20); padding:14px; box-shadow:var(--shadow);}
-    .stars{letter-spacing:2px; color:#fbbf24; font-size:.95rem}
-    .testi p{margin:8px 0 0; color:var(--muted); line-height:1.65}
-    .testi .name{margin-top:10px; font-weight:900}
-    .testi .meta{color:var(--muted2); font-size:.9rem}
-    .overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(10px); display:none; z-index:50; padding:12px;}
-    .overlay.open{display:flex; align-items:center; justify-content:center;}
-    .modal{width:100%; max-width:720px; border-radius:22px; border:1px solid var(--stroke2); background:var(--card2); box-shadow:var(--shadow2); overflow:hidden; max-height:92vh; display:flex; flex-direction:column;}
-    .modalHeader{padding:14px; background:linear-gradient(90deg, rgba(124,58,237,.35), rgba(34,211,238,.22)); display:flex; align-items:center; justify-content:space-between; gap:10px; flex:0 0 auto;}
-    .modalHeader h3{margin:0; font-family:Orbitron,Inter,sans-serif; font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:1.05rem;}
-    .closeBtn{width:42px; height:42px; border-radius:16px; border:1px solid var(--stroke2); background:rgba(255,255,255,.08); color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
-    html[data-theme="light"] .closeBtn{background:rgba(2,6,23,.04)}
-    .modalBody{padding:14px; overflow:auto; flex:1 1 auto;}
-    .modalFooter{padding:14px; border-top:1px solid var(--stroke); display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; flex:0 0 auto;}
-    .field{display:grid; gap:8px; margin-bottom:12px;}
-    .label{font-weight:900; color:var(--muted); font-size:.9rem; text-transform:uppercase; letter-spacing:.06em;}
-    input, select, textarea{width:100%; padding:12px; border-radius:16px; border:1px solid var(--stroke2); background:rgba(255,255,255,.06); color:var(--text); outline:none; font-weight:800; font-size:.98rem;}
-    html[data-theme="light"] input, html[data-theme="light"] select, html[data-theme="light"] textarea{background:rgba(2,6,23,.04);}
-    textarea{min-height:94px; resize:vertical; font-weight:700}
-    .help{margin:6px 0 0; color:var(--muted2); font-size:.9rem; line-height:1.55;}
-    .inline2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-    @media (max-width:560px){.inline2{grid-template-columns:1fr;}}
-    .pdfRow{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
-    @media (max-width:560px){.pdfRow{grid-template-columns:1fr;}}
-    .floating{position:fixed; bottom:16px; z-index:40; width:var(--floatingSize); height:var(--floatingSize); border-radius:999px; border:1px solid var(--stroke2); background:rgba(255,255,255,.08); box-shadow:var(--shadow2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none;}
-    html[data-theme="light"] .floating{background:rgba(2,6,23,.04)}
-    .floatingLeft{left:16px}
-    .floatingRight{right:16px}
-    .count{position:absolute; top:-6px; right:-6px; min-width:22px; height:22px; border-radius:999px; background:var(--good); color:#06200f; font-weight:1000; font-size:.78rem; display:flex; align-items:center; justify-content:center; border:2px solid rgba(0,0,0,.20);}
-    .drawerOverlay{position:fixed; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(10px); display:none; z-index:60; padding:12px;}
-    .drawerOverlay.open{display:block;}
-    .drawer{position:absolute; right:12px; bottom:12px; width:min(520px, calc(100% - 24px)); border-radius:22px; border:1px solid var(--stroke2); background:var(--card2); box-shadow:var(--shadow2); overflow:hidden;}
-    .drawerHeader{padding:14px; background:linear-gradient(90deg, rgba(124,58,237,.35), rgba(34,211,238,.22)); display:flex; align-items:center; justify-content:space-between; gap:10px;}
-    .drawerHeader h3{margin:0; font-family:Orbitron,Inter,sans-serif; font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:1.02rem;}
-    .drawerBody{padding:14px; max-height:56vh; overflow:auto;}
-    .drawerFooter{padding:14px; border-top:1px solid var(--stroke); display:grid; gap:10px;}
-    .item{border:1px solid var(--stroke); background:rgba(255,255,255,.05); border-radius:18px; padding:12px; display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:10px;}
-    html[data-theme="light"] .item{background:rgba(2,6,23,.03)}
-    .item .t{font-weight:1000; text-transform:uppercase}
-    .item .m{color:var(--muted); font-size:.9rem; margin-top:4px; line-height:1.55}
-    .item .right{display:flex; flex-direction:column; gap:8px; align-items:flex-end}
-    .qty{display:flex; align-items:center; gap:8px; border:1px solid var(--stroke2); border-radius:999px; padding:6px 8px; background:rgba(255,255,255,.06);}
-    .qbtn{width:30px; height:30px; border-radius:999px; border:1px solid var(--stroke2); background:rgba(255,255,255,.08); color:var(--text); cursor:pointer; font-weight:1000;}
-    .qty span{min-width:18px; text-align:center; font-weight:1000}
-    .rm{border:none; background:transparent; color:rgba(248,113,113,.92); font-weight:1000; cursor:pointer;}
-    .totals{display:flex; justify-content:space-between; align-items:center; font-weight:1000; padding:12px; border:1px solid var(--stroke); border-radius:18px; background:rgba(255,255,255,.05);}
-    html[data-theme="light"] .totals{background:rgba(2,6,23,.03)}
-    .totals .value{color:var(--good)}
-    .noteSmall{color:var(--muted2); font-size:.88rem; line-height:1.55; margin:0}
-    footer{margin-top:22px; padding:18px 0 6px; color:var(--muted2); border-top:1px solid var(--stroke);}
-    .foot{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:.88rem;}
-    .heart{color:#fb7185}
-    .payCard{border:1px solid var(--stroke); background:rgba(255,255,255,.05); border-radius:18px; padding:14px; text-align:center;}
-    html[data-theme="light"] .payCard{background:rgba(2,6,23,.03)}
-    .payTitle{margin:0 0 8px; font-weight:1000; text-transform:uppercase; letter-spacing:.08em; font-size:.95rem;}
-    .qrisImg{width:min(280px, 85%); max-height:44vh; object-fit:contain; display:block; margin:10px auto 0; border-radius:16px; border:1px solid var(--stroke); background:rgba(255,255,255,.04); padding:8px;}
-    .payHint{margin:8px 0 0; color:var(--muted2); font-size:.9rem; line-height:1.5;}
-    .disabledBtn{opacity:.55; pointer-events:none;}
-    .exampleImg{width:100%; border-radius:16px; border:1px solid var(--stroke); margin-top:10px;}
-    .qaOverlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:1200; opacity:0; pointer-events:none; transition:opacity .22s ease;}
-    .qaOverlay.open{opacity:1; pointer-events:auto;}
-    .qaDrawer{position:fixed; top:0; right:-340px; width:min(320px, 92vw); height:100%; background:var(--card2); border-left:1px solid var(--stroke2); box-shadow:var(--shadow2); z-index:1210; padding:14px; transition:right .28s ease; display:flex; flex-direction:column; gap:12px;}
-    .qaDrawer.open{right:0;}
-    .qaHead{display:flex; align-items:center; justify-content:space-between; gap:10px;}
-    .qaTitle{font-weight:900; letter-spacing:.4px;}
-    .qaList{display:grid; gap:10px; margin-top:6px;}
-    .qaBtn{width:100%; padding:12px; border-radius:14px; border:1px solid var(--stroke2); background:rgba(255,255,255,.06); color:var(--text); font-weight:800; text-align:left; cursor:pointer;}
-    .qaBtn:hover{border-color:rgba(16,185,129,.45);}
-    .qaFoot{margin-top:auto; color:var(--muted2); font-size:.85rem; line-height:1.35;}
+    .blob{
+      position:absolute; border-radius:999px; filter:blur(90px); opacity:.28;
+      animation:floatBlob 18s ease-in-out infinite alternate;
+    }
+    .blob.a{width:460px;height:460px;background:#14b8a6;top:-140px;right:-100px}
+    .blob.b{width:380px;height:380px;background:#38bdf8;bottom:-120px;left:-90px;animation-delay:-7s}
+    html[data-theme="dark"] .blob{opacity:.14}
+    @keyframes floatBlob{
+      0%{transform:translate(0,0) scale(1)}
+      100%{transform:translate(-30px,26px) scale(1.08)}
+    }
+
+    /* Subtle dot grid */
+    .dot-bg{
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:radial-gradient(var(--line-strong) 1px, transparent 1px);
+      background-size:26px 26px;
+      opacity:.45;
+      mask-image:linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    }
+
+    .container{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px;position:relative;z-index:1}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:40;
+      background:color-mix(in srgb, var(--bg-elev) 82%, transparent);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      height:70px;
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .logo{
+      width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+      background:linear-gradient(135deg, var(--accent), #0284c7);
+      display:grid;place-items:center;color:#fff;font-weight:800;font-size:.86rem;
+      box-shadow:0 8px 20px rgba(15,118,110,.25);
+    }
+    .brand-name{font-weight:800;font-size:1rem;letter-spacing:-.02em;white-space:nowrap}
+    .brand-tag{font-size:.72rem;color:var(--ink-2);font-weight:600;white-space:nowrap}
+
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .live-pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 12px;border-radius:999px;
+      background:var(--bg-elev);border:1px solid var(--line);
+      font-size:.76rem;font-weight:700;color:var(--ink-2);
+      font-family:"JetBrains Mono",monospace;
+    }
+    .pulse{
+      width:8px;height:8px;border-radius:999px;background:var(--ok);
+      position:relative;
+    }
+    .pulse::after{
+      content:"";position:absolute;inset:-4px;border-radius:999px;
+      background:var(--ok);opacity:.45;animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+    }
+    @keyframes ping{
+      75%,100%{transform:scale(2);opacity:0}
+    }
+    @media (max-width:640px){ .live-pill .clock{display:none} }
+
+    .icon-btn{
+      width:40px;height:40px;border-radius:11px;border:1px solid var(--line);
+      background:var(--bg-elev);color:var(--ink);cursor:pointer;
+      display:grid;place-items:center;position:relative;
+      transition:transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .icon-btn:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+    .cart-badge{
+      position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;
+      border-radius:999px;background:var(--accent);color:#fff;font-size:.7rem;font-weight:800;
+      display:grid;place-items:center;border:2px solid var(--bg-elev);
+    }
+
+    /* Hero */
+    .hero{padding:56px 0 28px}
+    .hero-grid{
+      display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;
+    }
+    @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;gap:22px} .hero{padding:36px 0 20px} }
+
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 12px;border-radius:999px;
+      background:var(--accent-soft);color:var(--accent);
+      font-size:.78rem;font-weight:700;margin-bottom:16px;
+    }
+    .hero h1{
+      margin:0 0 14px;font-size:clamp(2.1rem, 4.4vw, 3.6rem);
+      line-height:1.08;letter-spacing:-.035em;font-weight:800;
+    }
+    .hero h1 span{color:var(--accent)}
+    .hero p{margin:0 0 24px;color:var(--ink-2);font-size:1.02rem;max-width:52ch}
+    .hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* Buttons */
+    .btn{
+      appearance:none;border:none;cursor:pointer;font-family:inherit;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:12px 18px;border-radius:12px;font-weight:700;font-size:.92rem;
+      transition:transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+      text-decoration:none;
+    }
+    .btn:active{transform:scale(.97)}
+    .btn-primary{
+      background:var(--accent);color:#fff;
+      box-shadow:0 8px 20px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    html[data-theme="dark"] .btn-primary{color:#052e2b}
+    .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+    .btn-outline{
+      background:var(--bg-elev);color:var(--ink);border:1px solid var(--line-strong);
+    }
+    .btn-outline:hover{background:var(--bg-soft);transform:translateY(-1px)}
+    .btn-soft{
+      background:var(--bg-soft);color:var(--ink);
+    }
+    .btn-soft:hover{filter:brightness(.96)}
+    .btn-full{width:100%}
+    .disabledBtn{opacity:.48;pointer-events:none}
+
+    /* Tombol Konsultasi Menyala (Glow) */
+    .btn-glow{
+      position:relative;
+      background:linear-gradient(135deg, rgba(16,185,129,.12), rgba(20,184,166,.16));
+      color:var(--accent);
+      border:1.5px solid var(--accent-2);
+      box-shadow:0 0 14px rgba(20,184,166,.26);
+      animation:consultGlow 2.4s ease-in-out infinite;
+    }
+    .btn-glow:hover,
+    .btn-glow:focus-visible{
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#fff;
+      border-color:var(--accent-2);
+      box-shadow:0 0 24px rgba(20,184,166,.65), 0 8px 22px rgba(15,118,110,.30);
+      transform:translateY(-2px);
+      animation:none;
+    }
+    html[data-theme="dark"] .btn-glow:hover,
+    html[data-theme="dark"] .btn-glow:focus-visible{
+      color:#052e2b;
+    }
+    .btn-glow:active{
+      transform:scale(.96);
+      box-shadow:0 0 32px rgba(45,212,191,.85);
+    }
+    @keyframes consultGlow{
+      0%,100%{box-shadow:0 0 10px rgba(20,184,166,.22)}
+      50%{box-shadow:0 0 22px rgba(20,184,166,.52)}
+    }
+
+    /* Live Hero Card */
+    .status-panel{
+      background:var(--bg-elev);border:1px solid var(--line);
+      border-radius:22px;padding:22px;box-shadow:var(--shadow-md);
+      position:relative;overflow:hidden;
+    }
+    .status-top{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
+      padding-bottom:14px;border-bottom:1px solid var(--line);
+    }
+    .status-title{font-weight:800;font-size:.92rem;display:flex;align-items:center;gap:8px}
+    .mono{font-family:"JetBrains Mono",monospace}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    .stat-box{
+      background:var(--bg-soft);border-radius:14px;padding:14px;
+    }
+    .stat-val{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+    .stat-lbl{font-size:.76rem;color:var(--ink-2);font-weight:600;margin-top:4px}
+    .steps{display:grid;gap:10px}
+    .step{
+      display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--ink-2);font-weight:600;
+    }
+    .step b{
+      width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+      display:grid;place-items:center;font-size:.74rem;flex:0 0 auto;
+    }
+
+    /* Marquee ticker */
+    .marquee{
+      margin:18px 0 6px;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      background:color-mix(in srgb, var(--bg-elev) 70%, transparent);padding:12px 0;
+    }
+    .marquee-track{
+      display:flex;gap:38px;width:max-content;animation:scrollX 28s linear infinite;
+      font-size:.82rem;font-weight:700;color:var(--ink-2);letter-spacing:.03em;text-transform:uppercase;
+    }
+    .marquee-track span{display:inline-flex;align-items:center;gap:10px}
+    .marquee-track span::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--accent)}
+    @keyframes scrollX{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+    /* Section */
+    .section{padding:44px 0 12px}
+    .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+    .sec-head h2{margin:0;font-size:clamp(1.45rem, 2.5vw, 1.9rem);letter-spacing:-.025em}
+    .sec-head p{margin:6px 0 0;color:var(--ink-2);font-size:.94rem;max-width:56ch}
+
+    /* Filter chips */
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{
+      padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+      background:var(--bg-elev);color:var(--ink-2);font-size:.82rem;font-weight:700;
+      cursor:pointer;transition:.15s ease;font-family:inherit;
+    }
+    .chip.active,.chip:hover{background:var(--ink);color:var(--bg-elev);border-color:var(--ink)}
+
+    /* Service Cards */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    @media (max-width:960px){ .grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:600px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background:var(--bg-elev);border:1px solid var(--line);
+      border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);
+      display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;
+      transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease;
+    }
+    .card:hover{
+      transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--line-strong);
+    }
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cat{
+      font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+      color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:999px;
+    }
+    .c-icon{
+      width:38px;height:38px;border-radius:11px;background:var(--bg-soft);
+      display:grid;place-items:center;color:var(--ink);
+    }
+    .card h3{margin:0;font-size:1.05rem;letter-spacing:-.015em;line-height:1.3}
+    .card p{margin:0;color:var(--ink-2);font-size:.9rem;flex:1}
+    .price-row{
+      display:flex;align-items:baseline;justify-content:space-between;
+      padding-top:12px;border-top:1px solid var(--line);
+    }
+    .price{font-weight:800;font-size:1.05rem;letter-spacing:-.015em}
+    .price-note{font-size:.76rem;color:var(--ink-3);font-weight:600}
+    .card-actions{display:grid;grid-template-columns:1fr;gap:8px}
+
+    /* Reviews */
+    .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    @media (max-width:860px){ .reviews{grid-template-columns:1fr} }
+    .rev{
+      background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px;box-shadow:var(--shadow-sm);
+    }
+    .stars{color:#f59e0b;font-size:.92rem;letter-spacing:1.5px;margin-bottom:8px}
+    .rev p{margin:0 0 14px;color:var(--ink-2);font-size:.92rem}
+    .rev-user{display:flex;align-items:center;gap:10px}
+    .avatar{
+      width:34px;height:34px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+      font-weight:800;font-size:.82rem;display:grid;place-items:center;
+    }
+    .rev-name{font-weight:700;font-size:.88rem}
+    .rev-role{font-size:.76rem;color:var(--ink-3)}
+
+    /* Footer */
+    footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 10px;color:var(--ink-2);font-size:.85rem}
+    .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+    /* Live Activity Toast */
+    .live-toast{
+      position:fixed;left:18px;bottom:18px;z-index:35;
+      background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;
+      padding:10px 14px;box-shadow:var(--shadow-md);
+      display:flex;align-items:center;gap:10px;max-width:300px;
+      transform:translateY(130%);opacity:0;
+      transition:transform .38s cubic-bezier(.2,.9,.2,1), opacity .3s ease;
+      pointer-events:none;
+    }
+    .live-toast.show{transform:translateY(0);opacity:1}
+    .live-toast .t-dot{width:8px;height:8px;border-radius:99px;background:var(--ok);flex:0 0 auto}
+    .live-toast .t-txt{font-size:.8rem;color:var(--ink-2);line-height:1.35}
+    .live-toast .t-txt b{color:var(--ink)}
+
+    /* Modals & Drawer */
+    .overlay{
+      position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);backdrop-filter:blur(6px);
+      display:none;align-items:center;justify-content:center;padding:14px;
+    }
+    .overlay.open{display:flex;animation:fadeIn .18s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    .modal{
+      width:100%;max-width:600px;max-height:92vh;display:flex;flex-direction:column;
+      background:var(--bg-elev);border:1px solid var(--line);border-radius:20px;
+      box-shadow:var(--shadow-lg);overflow:hidden;
+      animation:popUp .22s cubic-bezier(.2,.9,.2,1);
+    }
+    @keyframes popUp{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+    .modal-head{
+      padding:18px 20px;border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .modal-head h3{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:-.015em}
+    .modal-body{padding:20px;overflow:auto;flex:1}
+    .modal-foot{
+      padding:16px 20px;border-top:1px solid var(--line);
+      display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+    }
+
+    .drawer-ov{
+      position:fixed;inset:0;z-index:65;background:rgba(15,23,42,.48);backdrop-filter:blur(6px);
+      display:none;justify-content:flex-end;
+    }
+    .drawer-ov.open{display:flex;animation:fadeIn .18s ease}
+    .drawer{
+      width:min(440px,100%);height:100%;background:var(--bg-elev);
+      border-left:1px solid var(--line);display:flex;flex-direction:column;
+      box-shadow:var(--shadow-lg);animation:slideLeft .22s cubic-bezier(.2,.9,.2,1);
+    }
+    @keyframes slideLeft{from{transform:translateX(100%)}to{transform:translateX(0)}}
+
+    .field{display:grid;gap:6px;margin-bottom:14px}
+    .label{font-size:.8rem;font-weight:700;color:var(--ink)}
+    .help{margin:0;font-size:.82rem;color:var(--ink-2)}
+    input,select,textarea{
+      width:100%;padding:11px 13px;border-radius:12px;
+      border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);
+      font-family:inherit;font-size:.92rem;font-weight:600;outline:none;
+      transition:border-color .15s ease, box-shadow .15s ease;
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+    }
+    textarea{min-height:92px;resize:vertical}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+
+    .cart-item{
+      padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);
+      margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;
+    }
+    .ci-title{font-weight:800;font-size:.92rem}
+    .ci-meta{font-size:.8rem;color:var(--ink-2);margin-top:4px;line-height:1.45}
+    .ci-price{font-weight:800;color:var(--accent);font-size:.88rem;margin-top:6px}
+    .qty-box{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:3px 6px;background:var(--bg-elev)}
+    .qbtn{width:26px;height:26px;border-radius:7px;border:none;background:var(--bg-soft);color:var(--ink);font-weight:800;cursor:pointer}
+    .rm-btn{border:none;background:none;color:var(--danger);font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 0}
+    .total-box{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:14px;border-radius:14px;background:var(--bg-soft);font-weight:800;
+    }
+
+    .pay-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:7px 12px;border-radius:999px;margin-bottom:12px;
+      background:var(--accent-soft);color:var(--accent);
+      font-size:.78rem;font-weight:800;letter-spacing:.04em;
+    }
+    .pay-box{
+      padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-bottom:14px;
+      text-align:center;
+    }
+    .qris-img{width:min(240px,82%);display:block;margin:10px auto 0;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--line)}
+    .upload-zone{
+      border:1.5px dashed var(--line-strong);border-radius:14px;padding:16px;text-align:center;
+      background:var(--bg);cursor:pointer;transition:.15s ease;
+    }
+    .upload-zone:hover{border-color:var(--accent);background:var(--accent-soft)}
+    .upload-zone.ready{border-style:solid;border-color:var(--ok);background:rgba(16,185,129,.08)}
+    .pre-msg{
+      white-space:pre-wrap;word-break:break-word;background:var(--bg);
+      border:1px solid var(--line);border-radius:12px;padding:12px;
+      font-family:"JetBrains Mono",monospace;font-size:.78rem;max-height:42vh;overflow:auto;margin:0;
+    }
   </style>
 </head>
-
 <body>
-  <!-- ===== WELCOME POPUP ===== -->
-  <div class="overlay" id="welcomeOverlay" role="dialog" aria-modal="true">
-    <div class="modal" style="max-width:680px">
-      <div class="modalHeader">
-        <h3>WELCOME TO KALCER RETAIL CORTEX</h3>
-        <button class="closeBtn" id="welcomeClose" aria-label="Tutup">
-          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-      <div class="modalBody" style="text-align:center">
-        <div style="font-weight:900; letter-spacing:.12em; font-size:.85rem; color:var(--muted2); margin-bottom:10px;">NO FLOP, NO LPJ!</div>
-        <p class="help" style="margin:0;">Portal layanan operasional toko.<br>Lengkapi data, lakukan checkout, bayar via QRIS, lalu unggah bukti pembayaran untuk konfirmasi.</p>
-      </div>
-      <div class="modalFooter" style="justify-content:center">
-        <button class="btn btnPrimary" id="welcomeOk">GOT IT</button>
-      </div>
-    </div>
-  </div>
+  <div class="ambient"><div class="blob a"></div><div class="blob b"></div></div>
+  <div class="dot-bg"></div>
 
-  <div class="bg-grid"></div>
-
+  <!-- Header -->
   <header>
     <div class="container">
       <div class="nav">
         <div class="brand">
-          <img src="retail-cortex-logo.png" alt="Retail-Cortex.io" onerror="this.style.display='none'">
-          <div class="brand-text">
-            <div class="brand-title">KALCER RETAIL CORTEX</div>
-            <div class="brand-sub">RETAIL SERVICE & PERFORMANCE SUPPORT</div>
+          <div class="logo" id="brandLogo">KRC</div>
+          <div>
+            <div class="brand-name" id="brandName">Kalcer Retail Cortex</div>
+            <div class="brand-tag" id="brandTag">Retail Service Portal</div>
           </div>
         </div>
-        <button class="menuBtn" id="menuBtn" aria-label="Menu">
-          <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        </button>
+        <div class="nav-right">
+          <div class="live-pill">
+            <span class="pulse"></span>
+            <span>ONLINE</span>
+            <span class="clock" id="liveClock">00:00 WIB</span>
+          </div>
+          <button class="icon-btn" id="themeBtn" aria-label="Ganti tema" title="Ganti tema">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="cartBtn" aria-label="Keranjang" title="Keranjang">
+            <span class="cart-badge" id="cartCount">0</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+              <path d="M6 6h15l-1.5 9h-12Z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <div class="pill"><span class="dot"></span><span>Portal layanan operasional toko — cepat, rapi, dan terukur.</span></div>
-        <div class="heroGrid">
+        <div class="hero-grid">
           <div>
-            <h1 class="heroTitle"><span class="accent">KALCER RETAIL CORTEX</span><br>Retail Service & Performance Support</h1>
-            <p class="heroDesc">Satu portal untuk mengelola kebutuhan retail secara efisien — dari layanan member, penguatan area coverage, hingga dukungan performa dan materi kerja profesional. Solusi yang praktis, transparan, dan siap dieksekusi tanpa ribet.</p>
-          </div>
-          <div class="heroCards">
-            <div class="miniCard">
-              <h4>Alur Order</h4>
-              <p>Pilih modul → isi seperlunya → masuk keranjang → checkout → bayar (QRIS) → upload bukti → konfirmasi → WhatsApp.</p>
-            </div>
-            <div class="miniCard">
-              <h4>Status</h4>
-              <p>Mode: <b id="modeLabel">DARK</b> • Sistem: <b>READY</b> • Pembayaran: <b>QRIS ONLY</b></p>
+            <div class="eyebrow">● Portal Order Resmi • Pembayaran All QRIS</div>
+            <h1>Solusi layanan rapi untuk <span>eksekusi toko</span> harian.</h1>
+            <p id="heroDesc">
+              Pilih layanan sesuai kebutuhan, isi brief singkat langsung dari web, bayar praktis via QRIS, dan konfirmasi otomatis terhubung ke WhatsApp admin.
+            </p>
+            <div class="hero-cta">
+              <a href="#layanan" class="btn btn-primary">Lihat Layanan</a>
+              <button class="btn btn-glow" id="btnQuickConsult" type="button">Konsultasi WhatsApp</button>
             </div>
           </div>
+
+          <div class="status-panel">
+            <div class="status-top">
+              <div class="status-title"><span class="pulse"></span> Live Service Status</div>
+              <span class="mono" style="font-size:.74rem;color:var(--ink-3)" id="liveDate">READY</span>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-val" id="statOrders">128+</div>
+                <div class="stat-lbl">Order selesai bulan ini</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">< 5 mnt</div>
+                <div class="stat-lbl">Rata-rata respon admin</div>
+              </div>
+            </div>
+            <div class="steps">
+              <div class="step"><b>1</b> Pilih layanan & isi detail singkat</div>
+              <div class="step"><b>2</b> Scan QRIS & upload bukti bayar</div>
+              <div class="step"><b>3</b> Otomatis siap kirim ke WhatsApp</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- Live Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Pembayaran All QRIS Praktis</span>
+        <span>Data Tersimpan Otomatis</span>
+        <span>Upload Bukti Langsung di Web</span>
+        <span>Support Via WhatsApp</span>
+        <span>Proses Cepat & Transparan</span>
+        <span>Pembayaran All QRIS Praktis</span>
+        <span>Data Tersimpan Otomatis</span>
+        <span>Upload Bukti Langsung di Web</span>
+        <span>Support Via WhatsApp</span>
+        <span>Proses Cepat & Transparan</span>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <section class="section" id="layanan">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>Katalog Layanan</h2>
+            <p>Area Coverage & New Member bisa langsung checkout via QRIS. Layanan lainnya silakan klik Konsultasi.</p>
+          </div>
+          <div class="chips" id="filterChips">
+            <button class="chip active" data-cat="ALL">Semua</button>
+            <button class="chip" data-cat="OPERASIONAL">Operasional</button>
+            <button class="chip" data-cat="DESAIN">Desain</button>
+            <button class="chip" data-cat="COACHING">Coaching</button>
+          </div>
+        </div>
+
+        <div class="grid" id="serviceGrid"></div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
     <section class="section">
       <div class="container">
-        <h2>Kalcer Service Modules</h2>
-        <p class="sub">Klik modul, isi seperlunya, lalu checkout. Pembayaran QRIS muncul setelah checkout.</p>
-        <div class="grid" id="moduleGrid">
-          <article class="card">
-            <div class="cardTop">
-              <div class="badge">MEMBERSHIP</div>
-              <div class="iconBox"><svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2"></path><path d="M19 8v6M22 11h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></div>
+        <div class="sec-head">
+          <div>
+            <h2>Dipercaya Klien</h2>
+            <p>Ringkasan pengalaman beberapa pelanggan yang sudah order.</p>
+          </div>
+        </div>
+        <div class="reviews">
+          <div class="rev">
+            <div class="stars">★★★★★</div>
+            <p>“Alurnya enak banget, tinggal isi form, scan QRIS, upload bukti langsung beres tanpa ribet.”</p>
+            <div class="rev-user">
+              <div class="avatar">RA</div>
+              <div><div class="rev-name">R*** A.</div><div class="rev-role">Store Leader</div></div>
             </div>
-            <div class="cardBody">
-              <div class="cardTitle">NEW MEMBER FRESH</div>
-              <p class="cardDesc">Tambah member baru untuk kebutuhan operasional toko — cepat, rapi, dan terukur.</p>
-              <div class="cardActions"><button class="btn btnPrimary" data-open="member"><span>DETAIL & INPUT</span></button></div>
+          </div>
+          <div class="rev">
+            <div class="stars">★★★★★</div>
+            <p>“Hasil desain rapi, revisi cepat, cocok banget buat kebutuhan presentasi dan mapping.”</p>
+            <div class="rev-user">
+              <div class="avatar">DK</div>
+              <div><div class="rev-name">D*** K.</div><div class="rev-role">Assistant Chief</div></div>
             </div>
-          </article>
-
-          <article class="card">
-            <div class="cardTop">
-              <div class="badge">DESIGN</div>
-              <div class="iconBox"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s6-5 6-10a6 6 0 1 0-12 0c0 5 6 10 6 10Z" stroke="currentColor" stroke-width="2"></path><path d="M12 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="2"></path><path d="M7 21h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".85"></path></svg></div>
+          </div>
+          <div class="rev">
+            <div class="stars">★★★★★</div>
+            <p>“Respon admin cepet dan jelas. Recommended buat langganan kebutuhan operasional.”</p>
+            <div class="rev-user">
+              <div class="avatar">NS</div>
+              <div><div class="rev-name">N*** S.</div><div class="rev-role">Client</div></div>
             </div>
-            <div class="cardBody">
-              <div class="cardTitle">DESIGN AREA COVERAGE</div>
-              <p class="cardDesc">Pembuatan / pembaruan design area coverage sesuai brief dan sharelok toko.</p>
-              <div class="cardActions"><button class="btn btnPrimary" data-open="area"><span>DETAIL & INPUT</span></button></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="cardTop">
-              <div class="badge">PRESENTASI</div>
-              <div class="iconBox"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v12H4z" stroke="currentColor" stroke-width="2"></path><path d="M8 20h8M12 16v4M7 8h10M7 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></div>
-            </div>
-            <div class="cardBody">
-              <div class="cardTitle">BUAT PPT</div>
-              <p class="cardDesc">Pembuatan presentasi kerja yang rapi dan profesional. (Konsultasi harga)</p>
-              <div class="cardActions"><button class="btn btnPrimary" data-consult="PPT"><span>KONSULTASI</span></button></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="cardTop">
-              <div class="badge">SUPPORT</div>
-              <div class="iconBox"><svg viewBox="0 0 24 24" fill="none"><path d="M6 2h9l3 3v17H6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M15 2v4h4M8 11h8M8 15h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></div>
-            </div>
-            <div class="cardBody">
-              <div class="cardTitle">JASA PENGERJAAN FT</div>
-              <p class="cardDesc">Support pengerjaan FT sesuai kebutuhan toko. (Konsultasi harga)</p>
-              <div class="cardActions"><button class="btn btnPrimary" data-consult="FT"><span>KONSULTASI</span></button></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="cardTop">
-              <div class="badge">COACHING</div>
-              <div class="iconBox"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z" stroke="currentColor" stroke-width="2"></path><path d="M12 18a6 6 0 1 0-6-6 6 6 0 0 0 6 6Z" stroke="currentColor" stroke-width="2"></path><path d="M12 14a2 2 0 1 0-2-2 2 2 0 0 0 2 2Z" stroke="currentColor" stroke-width="2"></path></svg></div>
-            </div>
-            <div class="cardBody">
-              <div class="cardTitle">MODUL ANTI FLOP PPS</div>
-              <p class="cardDesc">Pendampingan & strategi PPS agar eksekusi tidak zonk. (Konsultasi harga)</p>
-              <div class="cardActions"><button class="btn btnPrimary" data-consult="PPS"><span>KONSULTASI</span></button></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="cardTop">
-              <div class="badge">COACHING</div>
-              <div class="iconBox"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></div>
-            </div>
-            <div class="cardBody">
-              <div class="cardTitle">MODUL ANTI FLOP SUEGEEERRR</div>
-              <p class="cardDesc">Pendampingan Suegeerr fokus eksekusi lapangan. (Konsultasi harga)</p>
-              <div class="cardActions"><button class="btn btnPrimary" data-consult="SUEG"><span>KONSULTASI</span></button></div>
-            </div>
-          </article>
+          </div>
         </div>
       </div>
     </section>
-
-    <section class="section">
-      <div class="container">
-        <h2>Ulasan Singkat</h2>
-        <p class="sub">Ringkasan pengalaman beberapa pengguna. Nama disamarkan.</p>
-        <div class="testiWrap">
-          <div class="testi"><div class="stars">★★★★★</div><p>“ga pusing lagi, mikirin target new member. joss!.”</p><div class="name">B***</div><div class="meta">Crew Store</div></div>
-          <div class="testi"><div class="stars">★★★★★</div><p>“Design Area coverage nya mantap kereen.”</p><div class="name">L***</div><div class="meta">Chief Of Store</div></div>
-          <div class="testi"><div class="stars">★★★★☆</div><p>“Bikin PPT Acos rapih mantepp.”</p><div class="name">N***</div><div class="meta">Assistance Chief Of Store</div></div>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <div class="container">
-        <div class="foot">
-          <div>© <span id="y">2026</span> KALCER RETAIL CORTEX.id</div>
-          <div>Crafted with <span class="heart">❤</span><br>By D&D A Digital Creative Studio</div>
-        </div>
-      </div>
-    </footer>
   </main>
 
-  <button class="floating floatingLeft" id="themeBtn" aria-label="Toggle Theme" title="Toggle Theme">
-    <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M21 13a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>
-  </button>
+  <footer>
+    <div class="container">
+      <div class="foot">
+        <div id="footerCopy">© 2026 Kalcer Retail Cortex. All rights reserved.</div>
+        <div>All QRIS Checkout • Drive & Sheet Sync</div>
+      </div>
+    </div>
+  </footer>
 
-  <button class="floating floatingRight" id="cartBtn" aria-label="Keranjang" title="Keranjang">
-    <span class="count" id="cartCount">0</span>
-    <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 6h15l-1.5 9h-12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M6 6 5 3H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" stroke="currentColor" stroke-width="2"></path></svg>
-  </button>
+  <!-- Live Activity Toast -->
+  <div class="live-toast" id="liveToast">
+    <span class="t-dot"></span>
+    <div class="t-txt" id="liveToastTxt"></div>
+  </div>
 
-  <!-- ===== Member Modal ===== -->
-  <div class="overlay" id="memberOverlay" role="dialog" aria-modal="true">
+  <!-- Brief Modal (Dynamic) -->
+  <div class="overlay" id="briefOverlay" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modalHeader">
-        <h3>NEW MEMBER FRESH</h3>
-        <button class="closeBtn" data-close="member" aria-label="Tutup">
-          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        </button>
+      <div class="modal-head">
+        <h3 id="briefTitle">Detail Order</h3>
+        <button class="icon-btn" data-close="brief" aria-label="Tutup">✕</button>
       </div>
-      <div class="modalBody">
-        <p class="help" style="margin-top:0">Isi jumlah member, sistem menghitung harga/member dan total otomatis. Setelah itu tambahkan ke keranjang. Pembayaran QRIS muncul saat checkout.</p>
-        <div class="field"><div class="label">Jumlah member</div><input type="number" id="m_qty" min="1" step="1" placeholder="Contoh: 1 atau 15+"></div>
-        <div class="inline2">
-          <div class="field"><div class="label">Kode toko</div><input type="text" id="m_kodetoko" placeholder="Contoh: 2G44"></div>
-          <div class="field"><div class="label">PIN / Tanggal lahir</div><input type="text" id="m_pin" placeholder="Contoh: 101091"></div>
-        </div>
-        <div class="field">
-          <div class="label">Ringkasan (WA)</div>
-          <textarea id="m_preview" readonly></textarea>
-          <p class="help">Catatan harga: Rp7.000/member. Minimal order 15 member. Jika ≥ 15 member: Rp6.500/member.</p>
-        </div>
-      </div>
-      <div class="modalFooter">
-        <button class="btn btnGhost" data-close="member">TUTUP</button>
-        <button class="btn btnPrimary" id="m_addCart">TAMBAH KE KERANJANG</button>
+      <div class="modal-body" id="briefBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close="brief" type="button">Batal</button>
+        <button class="btn btn-primary" id="briefAddBtn" type="button">Tambah ke Keranjang</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== Area Modal ===== -->
-  <div class="overlay" id="areaOverlay" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modalHeader">
-        <h3>DESIGN AREA COVERAGE</h3>
-        <button class="closeBtn" data-close="area" aria-label="Tutup">
-          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        </button>
+  <!-- Cart Drawer -->
+  <div class="drawer-ov" id="cartOverlay" aria-hidden="true">
+    <div class="drawer">
+      <div class="modal-head">
+        <h3>Keranjang Order</h3>
+        <button class="icon-btn" id="closeCartBtn" aria-label="Tutup">✕</button>
       </div>
-      <div class="modalBody">
-        <p class="help" style="margin-top:0">Isi data singkat untuk brief. Harga <b>Rp60.000</b> dan revisi gratis <b>1 x 24 jam</b>. Contoh PDF tersedia pada tombol di bawah.</p>
-        <div class="miniCard" style="margin-top:10px;"><div class="k">Contoh Area Coverage</div><div class="v">Upload file contoh dengan nama <b>contoh_area_coverage.png</b> di folder yang sama dengan HTML.</div></div>
-        <img class="exampleImg" src="contoh_area_coverage.png" alt="Contoh Area Coverage" onerror="this.style.display='none'">
-        <div class="inline2">
-          <div class="field"><div class="label">Nama toko</div><input type="text" id="a_namatoko" placeholder="Contoh: Alfamart KP Garung Tambak"></div>
-          <div class="field"><div class="label">Kode toko</div><input type="text" id="a_kodetoko" placeholder="Contoh: 2G44"></div>
+      <div class="modal-body" id="cartList"></div>
+      <div class="modal-foot" style="display:grid;gap:10px">
+        <div class="total-box"><span>Total Bayar</span><span id="cartTotal">Rp0</span></div>
+        <div class="row2">
+          <button class="btn btn-outline" id="clearCartBtn" type="button">Kosongkan</button>
+          <button class="btn btn-primary" id="checkoutBtn" type="button">Bayar QRIS</button>
         </div>
-        <div class="inline2">
-          <div class="field"><div class="label">Berapa sub</div><input type="text" id="a_sub" placeholder="Contoh: 5 sub"></div>
-          <div class="field"><div class="label">Format</div><select id="a_format"><option value="">Pilih format</option><option value="Landscape">Landscape</option><option value="Portrait">Portrait</option></select></div>
-        </div>
-        <div class="field"><div class="label">Sharelok toko</div><input type="text" id="a_sharelok" placeholder="Tempel link share location Google Maps"></div>
-        <div class="miniCard" style="margin-top:10px;">
-          <h4 style="margin:0 0 8px;">Lihat Contoh PDF</h4>
-          <div class="pdfRow">
-            <button class="btn btnGhost" id="btnPdfLandscape" type="button">CONTOH LANDSCAPE</button>
-            <button class="btn btnGhost" id="btnPdfPortrait" type="button">CONTOH PORTRAIT</button>
-          </div>
-        </div>
-      </div>
-      <div class="modalFooter">
-        <button class="btn btnGhost" data-close="area">TUTUP</button>
-        <button class="btn btnPrimary" id="a_addCart">TAMBAH KE KERANJANG</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== Cart Drawer ===== -->
-  <div class="drawerOverlay" id="drawerOverlay" aria-hidden="true">
-    <div class="drawer" role="dialog" aria-modal="true">
-      <div class="drawerHeader">
-        <h3>Keranjang</h3>
-        <button class="closeBtn" id="closeCart" aria-label="Tutup">
-          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        </button>
-      </div>
-      <div class="drawerBody" id="cartItems"><p class="help" style="margin:0">Keranjang masih kosong.</p></div>
-      <div class="drawerFooter">
-        <div class="totals"><span>Total</span><span class="value" id="cartTotal">Rp0</span></div>
-        <p class="noteSmall" id="cartNote" style="display:none;"></p>
-        <button class="btn btnGhost" id="clearCart">Hapus Keranjang</button>
-        <button class="btn btnPrimary" id="checkoutBtn">Checkout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== Payment Modal (QRIS ONLY) ===== -->
+  <!-- Payment Modal (ALL QRIS) -->
   <div class="overlay" id="payOverlay" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modalHeader">
+      <div class="modal-head">
         <h3>Pembayaran QRIS</h3>
-        <button class="closeBtn" data-close="pay" aria-label="Tutup">
-          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        </button>
+        <button class="icon-btn" data-close="pay" aria-label="Tutup">✕</button>
       </div>
-      <div class="modalBody">
-        <p class="help" style="margin-top:0">
-          Scan <b>QRIS</b> di bawah untuk melakukan pembayaran, isi <b>Nama Pemesan</b>, lalu <b>Upload Bukti Pembayaran</b> agar tombol <b>KONFIRMASI PAYMENT</b> aktif.
-        </p>
-
-        <div class="payCard" style="margin-top:10px;">
-          <div class="payTitle">QRIS</div>
-          <img class="qrisImg" src="qris.png" alt="QRIS" onerror="this.style.display='none'">
-          <p class="payHint">Scan QRIS di atas sesuai nominal total pesanan.</p>
+      <div class="modal-body">
+        <div class="field">
+          <div class="label">Nama Pemesan *</div>
+          <input type="text" id="payBuyerName" placeholder="Tulis nama lengkap / nama toko">
         </div>
 
-        <div class="field" style="margin-top:14px;">
-          <div class="label">Nama pemesan (Wajib)</div>
-          <input type="text" id="payBuyerName" placeholder="Tulis nama pemesan">
+        <div class="pay-box">
+          <span class="pay-badge">● METODE: ALL QRIS</span>
+          <div style="font-weight:800;font-size:.95rem">Scan QRIS untuk membayar</div>
+          <img class="qris-img" id="qrisImg" src="qris.png" alt="QRIS" onerror="this.style.display='none'">
+          <p class="help" style="margin-top:10px">Total tagihan: <b id="payTotalHint">Rp0</b> • Bisa dari semua e-wallet & m-banking.</p>
         </div>
 
-        <div class="field" style="margin-top:12px;">
-          <div class="label">Upload bukti pembayaran (Wajib)</div>
-          <input type="file" id="payProofFile" accept="image/*">
-          <p class="help" style="margin-top:0">Bukti otomatis tersimpan ke Google Drive owner & link-nya ikut terkirim ke WhatsApp.</p>
-          <img id="payProofPreview" style="display:none; max-width:220px; border-radius:12px; border:1px solid var(--stroke); margin-top:6px;" alt="Preview Bukti">
+        <div class="field" style="margin-bottom:0">
+          <div class="label">Upload Bukti Pembayaran *</div>
+          <div class="upload-zone" id="uploadZone">
+            <div style="font-weight:800;font-size:.9rem" id="uploadTitle">Klik untuk pilih foto / PDF bukti</div>
+            <div class="help" id="uploadSub">Format: JPG, PNG, atau PDF</div>
+          </div>
+          <input type="file" id="payProofFile" accept="image/*,application/pdf" style="display:none">
         </div>
       </div>
-
-      <div class="modalFooter">
-        <button class="btn btnGhost" data-close="pay" type="button">BATAL</button>
-        <button class="btn btnPrimary disabledBtn" id="payConfirm" type="button" disabled>KONFIRMASI PAYMENT</button>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close="pay" type="button">Batal</button>
+        <button class="btn btn-primary disabledBtn" id="payConfirmBtn" type="button">Konfirmasi Payment</button>
       </div>
     </div>
   </div>
 
-<script>
-(function(){
-  "use strict";
+  <!-- Success Modal (Anti Popup Blocker) -->
+  <div class="overlay" id="successOverlay" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:520px">
+      <div class="modal-head">
+        <h3>Transaksi Berhasil ✅</h3>
+        <button class="icon-btn" id="successCloseBtn" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="help" style="margin-bottom:12px">
+          Data order & bukti bayar sudah terkirim. Klik tombol <b>Buka WhatsApp</b> di bawah untuk konfirmasi langsung ke admin.
+        </p>
+        <pre class="pre-msg" id="successMsgPre"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" id="copyMsgBtn" type="button">Copy Teks</button>
+        <button class="btn btn-primary" id="openWaBtn" type="button">Buka WhatsApp</button>
+      </div>
+    </div>
+  </div>
 
-  const WA_NUMBER = "6281515425635";
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxItkIiKwZx1XK5ISfovUvOmGP53cNuw52C7t-2fVSlYzzdHI5f3QTfMtFfYn0514k/exec";
-  const CART_KEY  = "kalcer_cart_v1";
-  const PDF_LANDSCAPE = "area-coverage-landscape.pdf";
-  const PDF_PORTRAIT  = "area-coverage-portrait.pdf";
-  const PRICE_AREA = 60000;
-  const MEMBER_BULK_QTY = 15;
-  const MEMBER_PRICE_LOW = 7000;
-  const MEMBER_PRICE_BULK = 6500;
-  const PAY_METHOD = "QRIS";
+  <script>
+    // =====================================================
+    // =============== CONFIG CLIENT (EDIT DI SINI) ========
+    // =====================================================
+    const CONFIG = {
+      brandName: "Kalcer Retail Cortex",
+      brandInitials: "KRC",
+      brandTag: "Retail Service Portal",
+      waNumber: "6287809236556", // ganti nomor WA client (format 62...)
+      appsScriptUrl: "https://script.google.com/macros/s/AKfycbxVYtlHNmyZzQk4NZRT1onJPEFD1eNmt37fjffka0BJ0UNob03bFcyGovzQ4wKkVhgnKQ/exec", // ganti URL Apps Script client
+      qrisImage: "qris.png",
+      showLiveToast: true,
+      services: [
+        {
+          id: "member",
+          cat: "OPERASIONAL",
+          title: "New Member Fresh",
+          desc: "Penambahan member baru siap pakai, praktis dan terdata. Harga grosir minimal 15 member.",
+          priceLabel: "Rp6.500 - Rp7.000",
+          priceNote: "per member",
+          mode: "member"
+        },
+        {
+          id: "area",
+          cat: "DESAIN",
+          title: "Design Area Coverage",
+          desc: "Pemetaan area coverage rapi sesuai radius lokasi toko. Tarif flat per project.",
+          price: 60000,
+          priceNote: "flat / project",
+          mode: "area"
+        },
+        {
+          id: "jokift",
+          cat: "OPERASIONAL",
+          title: "Jasa Pengerjaan FT",
+          desc: "Bantuan pengerjaan FT sesuai tingkat kesulitan. Konfirmasi detail tugas ke admin.",
+          price: 0,
+          priceNote: "via WhatsApp",
+          mode: "consult"
+        },
+        {
+          id: "ppt",
+          cat: "DESAIN",
+          title: "Buat PPT",
+          desc: "Desain slide presentasi sesuai jumlah & kebutuhan materi. Konfirmasi deadline ke admin.",
+          price: 0,
+          priceNote: "via WhatsApp",
+          mode: "consult"
+        },
+        {
+          id: "pps",
+          cat: "COACHING",
+          title: "Modul Anti Flop PPS",
+          desc: "Paket modul & coaching PPS. Hubungi admin untuk akses modul.",
+          price: 0,
+          priceNote: "via WhatsApp",
+          mode: "consult"
+        },
+        {
+          id: "sueg",
+          cat: "COACHING",
+          title: "Modul Anti Flop Suegeerrr",
+          desc: "Paket modul & coaching Suegeerrr. Hubungi admin untuk akses modul.",
+          price: 0,
+          priceNote: "via WhatsApp",
+          mode: "consult"
+        }
+      ],
+      liveFeed: [
+        "<b>R***</b> baru order <b>Design Area Coverage</b>",
+        "<b>A***</b> baru konfirmasi pembayaran via <b>QRIS</b>",
+        "<b>N***</b> baru konsultasi <b>Jasa Pengerjaan FT</b>",
+        "<b>D***</b> baru order <b>New Member Fresh</b>"
+      ]
+    };
 
-  const $  = (sel, root=document) => root.querySelector(sel);
-  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
-  const fmtIDR = n => "Rp" + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
-  const clampInt = (v, min=1) => { const x = parseInt(v, 10); return Number.isNaN(x) ? min : Math.max(min, x); };
-  const moneyUpperRpDot = n => "RP. " + Math.round(Number(n)||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
-  const openWA = text => window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text), "_blank");
-  const pad2 = n => String(n).padStart(2,"0");
-  const rand4 = () => Math.floor(1000 + Math.random()*9000);
-  const makeOrderNo = () => {
-    const d = new Date();
-    return `KAL-${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}-${rand4()}`;
-  };
+    // =====================================================
+    // =================== INIT BRAND ======================
+    // =====================================================
+    document.title = `${CONFIG.brandName} — ${CONFIG.brandTag}`;
+    document.getElementById("brandLogo").textContent = CONFIG.brandInitials;
+    document.getElementById("brandName").textContent = CONFIG.brandName;
+    document.getElementById("brandTag").textContent = CONFIG.brandTag;
+    document.getElementById("footerCopy").textContent = `© ${new Date().getFullYear()} ${CONFIG.brandName}. All rights reserved.`;
+    document.getElementById("qrisImg").src = CONFIG.qrisImage;
 
-  function openOverlay(el){ if(!el) return; el.classList.add("open"); document.body.style.overflow = "hidden"; }
-  function closeOverlay(el){
-    if(!el) return; el.classList.remove("open");
-    if($$(".overlay.open").length === 0 && $$(".drawerOverlay.open").length === 0) document.body.style.overflow = "";
-  }
-
-  const welcomeOverlay = $("#welcomeOverlay");
-  const welcomeOk = $("#welcomeOk");
-  const welcomeClose = $("#welcomeClose");
-  window.addEventListener("load", () => openOverlay(welcomeOverlay));
-  if(welcomeOk) welcomeOk.addEventListener("click", () => closeOverlay(welcomeOverlay));
-  if(welcomeClose) welcomeClose.addEventListener("click", () => closeOverlay(welcomeOverlay));
-  if(welcomeOverlay) welcomeOverlay.addEventListener("click", e => { if(e.target===welcomeOverlay) closeOverlay(welcomeOverlay); });
-
-  const memberOverlay = $("#memberOverlay");
-  const areaOverlay   = $("#areaOverlay");
-  const payOverlay    = $("#payOverlay");
-
-  $$('[data-close="member"]').forEach(b=> b.addEventListener("click", ()=>closeOverlay(memberOverlay)));
-  $$('[data-close="area"]').forEach(b=> b.addEventListener("click", ()=>closeOverlay(areaOverlay)));
-  $$('[data-close="pay"]').forEach(b=> b.addEventListener("click", ()=>closeOverlay(payOverlay)));
-  [memberOverlay, areaOverlay, payOverlay].forEach(ov => {
-    if(ov) ov.addEventListener("click", e => { if(e.target===ov) closeOverlay(ov); });
-  });
-
-  document.addEventListener("click", e => {
-    const openBtn = e.target.closest("[data-open]");
-    if(!openBtn) return;
-    const which = openBtn.getAttribute("data-open");
-    if(which==="member") openOverlay(memberOverlay);
-    if(which==="area") openOverlay(areaOverlay);
-  });
-
-  const themeBtn = $("#themeBtn");
-  const modeLabel = $("#modeLabel");
-  function setMode(mode){
-    document.documentElement.setAttribute("data-theme", mode);
-    localStorage.setItem("kalcer_theme", mode);
-    if(modeLabel) modeLabel.textContent = (mode==="light" ? "LIGHT" : "DARK");
-  }
-  (function initTheme(){
-    setMode(localStorage.getItem("kalcer_theme") || "dark");
-    if(themeBtn) themeBtn.addEventListener("click", () => setMode(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark"));
-  })();
-  if($("#y")) $("#y").textContent = String(new Date().getFullYear());
-
-  if($("#btnPdfLandscape")) $("#btnPdfLandscape").addEventListener("click", ()=> window.open(PDF_LANDSCAPE, "_blank"));
-  if($("#btnPdfPortrait"))  $("#btnPdfPortrait").addEventListener("click", ()=> window.open(PDF_PORTRAIT, "_blank"));
-
-  // Cart
-  const drawerOverlay = $("#drawerOverlay");
-  const cartItems = $("#cartItems");
-  const cartTotalEl = $("#cartTotal");
-  const cartCountEl = $("#cartCount");
-  const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } };
-  const setCart = items => { localStorage.setItem(CART_KEY, JSON.stringify(items)); renderCart(); };
-  const openCart = () => { if(!drawerOverlay) return; drawerOverlay.classList.add("open"); drawerOverlay.setAttribute("aria-hidden","false"); document.body.style.overflow = "hidden"; };
-  const closeCartFn = () => { if(!drawerOverlay) return; drawerOverlay.classList.remove("open"); drawerOverlay.setAttribute("aria-hidden","true"); if($$(".overlay.open").length === 0) document.body.style.overflow = ""; };
-
-  if($("#cartBtn")) $("#cartBtn").addEventListener("click", openCart);
-  if($("#closeCart")) $("#closeCart").addEventListener("click", closeCartFn);
-  if(drawerOverlay) drawerOverlay.addEventListener("click", e => { if(e.target===drawerOverlay) closeCartFn(); });
-  if($("#clearCart")) $("#clearCart").addEventListener("click", ()=> setCart([]));
-
-  function addItem(item){
-    const cart = getCart();
-    const sig = item.sig || item.title;
-    const found = cart.find(x => x.sig === sig);
-    if(found) found.qty = (Number(found.qty)||1) + (Number(item.qty)||1);
-    else cart.push(item);
-    setCart(cart);
-    openCart();
-  }
-  function renderCart(){
-    const cart = getCart();
-    if(cartCountEl) cartCountEl.textContent = String(cart.reduce((a,b)=> a + (Number(b.qty)||1), 0));
-    if(!cartItems || !cartTotalEl) return;
-    if(cart.length === 0){
-      cartItems.innerHTML = `<p class="help" style="margin:0">Keranjang masih kosong.</p>`;
-      cartTotalEl.textContent = fmtIDR(0);
-      return;
+    // Live WIB clock
+    function updateClock(){
+      const now = new Date();
+      const time = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+      const date = now.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short" });
+      document.getElementById("liveClock").textContent = `${time} WIB`;
+      document.getElementById("liveDate").textContent = date.toUpperCase();
     }
-    let total = 0;
-    cartItems.innerHTML = cart.map(it=>{
-      const price = Number(it.price)||0, qty = Number(it.qty)||1;
-      total += price * qty;
-      return `
-        <div class="item">
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // Live toast ticker
+    if(CONFIG.showLiveToast && CONFIG.liveFeed.length){
+      const toast = document.getElementById("liveToast");
+      const toastTxt = document.getElementById("liveToastTxt");
+      let idx = 0;
+      const cycle = () => {
+        toastTxt.innerHTML = CONFIG.liveFeed[idx % CONFIG.liveFeed.length];
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 4200);
+        idx++;
+      };
+      setTimeout(cycle, 3500);
+      setInterval(cycle, 11000);
+    }
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    const savedTheme = localStorage.getItem("krc_theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("krc_theme", next);
+    });
+
+    // Helpers
+    const money = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const clampInt = (v, min=1) => Math.max(min, parseInt(v, 10) || min);
+    const makeOrderNo = () => {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `KRC-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${Math.floor(1000+Math.random()*9000)}`;
+    };
+
+    // Quick consult
+    document.getElementById("btnQuickConsult").addEventListener("click", () => {
+      const msg = `Halo ${CONFIG.brandName}, saya mau konsultasi layanan.`;
+      window.open(`https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    // =====================================================
+    // ================= RENDER SERVICES ===================
+    // =====================================================
+    const serviceGrid = document.getElementById("serviceGrid");
+    function iconFor(cat){
+      if(cat === "OPERASIONAL") return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>`;
+      if(cat === "DESAIN") return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>`;
+    }
+
+    function renderServices(filter="ALL"){
+      const list = filter === "ALL" ? CONFIG.services : CONFIG.services.filter(s => s.cat === filter);
+      serviceGrid.innerHTML = list.map(s => {
+        const isOrderable = (s.mode === "member" || s.mode === "area");
+        const priceTxt = isOrderable
+          ? (s.priceLabel ? s.priceLabel : money(s.price))
+          : "Konsultasi";
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="cat">${s.cat}</span>
+              <span class="c-icon">${iconFor(s.cat)}</span>
+            </div>
+            <h3>${s.title}</h3>
+            <p>${s.desc}</p>
+            <div class="price-row">
+              <span class="price">${priceTxt}</span>
+              <span class="price-note">${isOrderable ? (s.priceNote || "") : "via WhatsApp"}</span>
+            </div>
+            <div class="card-actions">
+              ${isOrderable
+                ? `<button class="btn btn-primary" data-brief="${s.id}">Isi Detail & Order</button>`
+                : `<button class="btn btn-glow" data-consult="${s.title}">Konsultasi</button>`
+              }
+            </div>
+          </article>`;
+      }).join("");
+    }
+    renderServices();
+
+    document.getElementById("filterChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if(!btn) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderServices(btn.dataset.cat);
+    });
+
+    // =====================================================
+    // ====================== CART =========================
+    // =====================================================
+    const CART_KEY = "krc_cart_v1";
+    const cartOverlay = document.getElementById("cartOverlay");
+    const cartList = document.getElementById("cartList");
+    const cartCount = document.getElementById("cartCount");
+    const cartTotal = document.getElementById("cartTotal");
+
+    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
+    const setCart = (arr) => { localStorage.setItem(CART_KEY, JSON.stringify(arr)); renderCart(); };
+    const calcCartTotal = (cart) => cart.reduce((s, it) => s + (it.price > 0 ? it.price * it.qty : 0), 0);
+
+    function addToCart(item){
+      const cart = getCart();
+      const hit = cart.find(x => x.sig === item.sig);
+      if(hit) hit.qty += item.qty || 1;
+      else cart.push({ ...item, qty: item.qty || 1 });
+      setCart(cart);
+      openCart();
+    }
+
+    function openCart(){ cartOverlay.classList.add("open"); cartOverlay.setAttribute("aria-hidden","false"); }
+    function closeCart(){ cartOverlay.classList.remove("open"); cartOverlay.setAttribute("aria-hidden","true"); }
+
+    document.getElementById("cartBtn").addEventListener("click", openCart);
+    document.getElementById("closeCartBtn").addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", (e) => { if(e.target === cartOverlay) closeCart(); });
+    document.getElementById("clearCartBtn").addEventListener("click", () => setCart([]));
+
+    function renderCart(){
+      const cart = getCart();
+      cartCount.textContent = cart.reduce((a,b) => a + (b.qty || 1), 0);
+      if(!cart.length){
+        cartList.innerHTML = `<p class="help">Keranjang masih kosong. Pilih layanan dulu ya.</p>`;
+        cartTotal.textContent = money(0);
+        return;
+      }
+      cartList.innerHTML = cart.map(it => `
+        <div class="cart-item">
           <div>
-            <div class="t">${it.title}</div>
-            <div class="m">${it.meta || ""}</div>
-            <div style="margin-top:6px;font-weight:1000;color:var(--good)">${fmtIDR(price)}</div>
+            <div class="ci-title">${it.title}</div>
+            ${it.meta ? `<div class="ci-meta">${it.meta}</div>` : ""}
+            <div class="ci-price">${it.price > 0 ? money(it.price) : "Harga konsultasi"}</div>
           </div>
-          <div class="right">
-            <div class="qty">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div class="qty-box">
               <button class="qbtn" data-q="-1" data-sig="${encodeURIComponent(it.sig)}">-</button>
-              <span>${qty}</span>
+              <span style="min-width:16px;text-align:center;font-weight:800;font-size:.86rem">${it.qty}</span>
               <button class="qbtn" data-q="1" data-sig="${encodeURIComponent(it.sig)}">+</button>
             </div>
-            <button class="rm" data-rm="${encodeURIComponent(it.sig)}">Hapus</button>
+            <button class="rm-btn" data-rm="${encodeURIComponent(it.sig)}">Hapus</button>
           </div>
-        </div>`;
-    }).join("");
-    cartTotalEl.textContent = fmtIDR(total);
-  }
-  if(cartItems){
-    cartItems.addEventListener("click", e => {
-      const qbtn = e.target.closest("[data-q]");
-      if(qbtn){
-        const sig = decodeURIComponent(qbtn.getAttribute("data-sig"));
-        const d = Number(qbtn.getAttribute("data-q"));
+        </div>`).join("");
+      cartTotal.textContent = money(calcCartTotal(cart));
+    }
+
+    cartList.addEventListener("click", (e) => {
+      const q = e.target.closest("[data-q]");
+      if(q){
+        const sig = decodeURIComponent(q.dataset.sig);
         const cart = getCart();
         const it = cart.find(x => x.sig === sig);
-        if(it){ it.qty = Math.max(1, (Number(it.qty)||1) + d); setCart(cart); }
+        if(it){ it.qty = Math.max(1, it.qty + Number(q.dataset.q)); setCart(cart); }
         return;
       }
       const rm = e.target.closest("[data-rm]");
-      if(rm){ setCart(getCart().filter(x => x.sig !== decodeURIComponent(rm.getAttribute("data-rm")))); }
-    });
-  }
-  renderCart();
-
-  // Member modal
-  const m_qty = $("#m_qty"), m_kodetoko = $("#m_kodetoko"), m_pin = $("#m_pin"), m_preview = $("#m_preview");
-  const memberPricePer = qty => (qty >= MEMBER_BULK_QTY) ? MEMBER_PRICE_BULK : MEMBER_PRICE_LOW;
-  function renderMemberPreview(){
-    if(!m_qty || !m_preview) return;
-    const qty = clampInt(m_qty.value || 0, 1);
-    const per = memberPricePer(qty);
-    const total = per * qty;
-    const kode = (m_kodetoko?.value || "").trim().toUpperCase();
-    const pin  = (m_pin?.value || "").trim().toUpperCase();
-    m_preview.value =
-`Halo Admin KALCER RETAIL CORTEX 👋
-
-Saya ingin memesan layanan **NEW MEMBER FRESH** dengan detail berikut:
-
-Aktivasi#${kode || "(KODE_TOKO)"}
-PIN / Tgl Lahir: ${pin || "-"}
-Total Qty Member: ${qty}
-
-Total Pembayaran: ${moneyUpperRpDot(total)}
-
-Bukti pembayaran akan saya kirimkan.
-Terima kasih 🙏`;
-  }
-  [m_qty, m_kodetoko, m_pin].forEach(el => { if(el) el.addEventListener("input", renderMemberPreview); });
-  renderMemberPreview();
-  if($("#m_addCart")){
-    $("#m_addCart").addEventListener("click", () => {
-      const qty = clampInt(m_qty?.value || 0, 1);
-      const per = memberPricePer(qty), total = per * qty;
-      const kode = (m_kodetoko?.value || "").trim().toUpperCase();
-      const pin  = (m_pin?.value || "").trim();
-      addItem({
-        type:"member", title:"NEW MEMBER FRESH", qty:1, price:total,
-        meta:`Aktivasi#${kode || "-"}<br>PIN / Tgl Lahir: ${pin || "-"}<br>Total Qty Member: ${qty}<br>Harga / Member: ${fmtIDR(per)}`,
-        sig:`member::${kode||"-"}::${pin||"-"}::${qty}`,
-        payload:{ kode, pin, qty, per, total }
-      });
-      closeOverlay(memberOverlay);
-    });
-  }
-
-  // Area modal
-  if($("#a_addCart")){
-    $("#a_addCart").addEventListener("click", () => {
-      const nama = ($("#a_namatoko")?.value || "").trim();
-      const kode = ($("#a_kodetoko")?.value || "").trim().toUpperCase();
-      const sub  = ($("#a_sub")?.value || "").trim();
-      const fmt  = ($("#a_format")?.value || "").trim();
-      const loc  = ($("#a_sharelok")?.value || "").trim();
-      addItem({
-        type:"area", title:"DESIGN AREA COVERAGE", qty:1, price:PRICE_AREA,
-        meta:`Nama Toko: ${nama || "-"}<br>Kode Toko: ${kode || "-"}<br>Jumlah Sub: ${sub || "-"}<br>Format: ${fmt || "-"}<br>Sharelok: ${loc ? `<a href="${loc}" target="_blank" rel="noopener">Klik link</a>` : "-"}`,
-        sig:`area::${kode||"-"}::${fmt||"-"}`,
-        payload:{ nama, kode, sub, fmt, loc, total:PRICE_AREA }
-      });
-      closeOverlay(areaOverlay);
-    });
-  }
-
-  // Checkout & Payment (QRIS ONLY — Wajib Nama + Upload Bukti)
-  const payBuyerName = $("#payBuyerName");
-  const payProofFile = $("#payProofFile");
-  const payProofPreview = $("#payProofPreview");
-  const payConfirm = $("#payConfirm");
-
-  let orderNo = makeOrderNo();
-  let proofData = null;
-
-  function refreshPayConfirmState(){
-    if(!payConfirm) return;
-    const nameOk = (payBuyerName?.value || "").trim().length > 0;
-    const proofOk = !!(proofData && proofData.base64);
-    const ok = nameOk && proofOk;
-    payConfirm.disabled = !ok;
-    payConfirm.classList.toggle("disabledBtn", !ok);
-  }
-
-  if(payProofFile){
-    payProofFile.addEventListener("change", e => {
-      const file = e.target.files[0];
-      if(!file){
-        proofData = null;
-        if(payProofPreview) payProofPreview.style.display = "none";
-        refreshPayConfirmState();
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        proofData = { base64: res.split(",")[1] || "", mime: file.type || "image/jpeg", name: file.name || "bukti.jpg" };
-        if(payProofPreview){ payProofPreview.src = res; payProofPreview.style.display = "block"; }
-        refreshPayConfirmState();
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  if(payBuyerName) payBuyerName.addEventListener("input", refreshPayConfirmState);
-
-  if($("#checkoutBtn")){
-    $("#checkoutBtn").addEventListener("click", () => {
-      if(getCart().length === 0){ alert("Keranjang masih kosong."); return; }
-      orderNo = makeOrderNo();
-      proofData = null;
-      if(payBuyerName) payBuyerName.value = "";
-      if(payProofFile) payProofFile.value = "";
-      if(payProofPreview) payProofPreview.style.display = "none";
-      refreshPayConfirmState();
-      openOverlay(payOverlay);
-      closeCartFn();
-    });
-  }
-
-  function buildOrderSummary(){
-    const cart = getCart();
-    let total = 0;
-    const lines = [];
-    cart.forEach(it => {
-      const price = Number(it.price)||0, qty = Number(it.qty)||1;
-      total += price * qty;
-      if(it.type==="member"){
-        const p = it.payload || {};
-        lines.push(`NEW MEMBER FRESH\nAktivasi#${(p.kode||"-").toUpperCase()}\nPIN / Tgl Lahir : ${p.pin||"-"}\nTotal Qty Member : ${p.qty||0}\nHarga / Member : ${fmtIDR(p.per||0)}\nTotal : ${fmtIDR(p.total||0)}`);
-      } else if(it.type==="area"){
-        const p = it.payload || {};
-        lines.push(`DESIGN AREA COVERAGE\nNama Toko : ${p.nama||"-"}\nKode Toko : ${(p.kode||"-").toUpperCase()}\nJumlah Sub : ${p.sub||"-"}\nFormat : ${p.fmt||"-"}\nSharelok : ${p.loc||"-"}\nHarga : ${fmtIDR(PRICE_AREA)}`);
-      } else {
-        lines.push(`${it.title} — ${fmtIDR(price)}`);
+      if(rm){
+        const sig = decodeURIComponent(rm.dataset.rm);
+        setCart(getCart().filter(x => x.sig !== sig));
       }
     });
-    return { lines, total };
-  }
+    renderCart();
 
-  if(payConfirm){
-    payConfirm.addEventListener("click", async () => {
-      refreshPayConfirmState();
-      if(payConfirm.disabled){
-        alert("Isi nama pemesan dan upload bukti pembayaran QRIS dulu.");
-        return;
+    // =====================================================
+    // =================== BRIEF MODAL =====================
+    // =====================================================
+    const briefOverlay = document.getElementById("briefOverlay");
+    const briefTitle = document.getElementById("briefTitle");
+    const briefBody = document.getElementById("briefBody");
+    let activeBriefMode = "";
+
+    document.addEventListener("click", (e) => {
+      const close = e.target.closest("[data-close]");
+      if(close){
+        const t = close.dataset.close;
+        if(t === "brief") briefOverlay.classList.remove("open");
+        if(t === "pay") payOverlay.classList.remove("open");
       }
-      const origText = payConfirm.textContent;
-      payConfirm.disabled = true;
-      payConfirm.textContent = "MENGIRIM BUKTI...";
 
-      const buyer = (payBuyerName?.value || "").trim();
-      const cart = getCart();
-      const { lines, total } = buildOrderSummary();
+      const consult = e.target.closest("[data-consult]");
+      if(consult){
+        const msg = `Halo ${CONFIG.brandName}, saya mau konsultasi soal ${consult.dataset.consult}.`;
+        window.open(`https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+      }
 
-      const sheetItems = cart.map(it => {
-        let kategori = "LAINNYA";
-        if (it.type === "member") kategori = "MEMBER";
-        else if (it.type === "area") kategori = "DESIGN AREA";
-        else if ((it.title || "").toUpperCase().includes("FT")) kategori = "JOKI FT";
-        else if ((it.title || "").toUpperCase().includes("PPT")) kategori = "PPT";
-        return {
-          kategori,
-          title: it.title,
-          detail: (it.meta || "").replace(/<br>/g, " | ").replace(/<[^>]*>/g, ""),
-          qty: Number(it.qty) || 1,
-          total: (Number(it.price) || 0) * (Number(it.qty) || 1)
-        };
-      });
+      const briefBtn = e.target.closest("[data-brief]");
+      if(briefBtn){
+        const s = CONFIG.services.find(x => x.id === briefBtn.dataset.brief);
+        if(!s) return;
+        activeBriefMode = s.mode;
+        briefTitle.textContent = s.title;
 
-      let driveLink = "(Upload gagal, mohon kirim foto langsung di chat WA)";
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "createOrder",
-            orderId: orderNo,
-            buyer,
-            payMethod: PAY_METHOD,
-            total,
-            status: "LUNAS",
-            items: sheetItems,
-            proofBase64: proofData.base64,
-            proofMime: proofData.mime,
-            proofName: proofData.name,
-            source: "WEB"
-          })
+        if(s.mode === "member"){
+          briefBody.innerHTML = `
+            <div class="field">
+              <div class="label">Jumlah Member *</div>
+              <input type="number" id="bf_qty" min="1" value="15">
+              <p class="help" id="bf_priceHint">Rp6.500/member (≥15 pcs) • Total: Rp97.500</p>
+            </div>
+            <div class="row2">
+              <div class="field"><div class="label">Kode Toko</div><input id="bf_kode" placeholder="Contoh: 2G44"></div>
+              <div class="field"><div class="label">PIN / Tgl Lahir</div><input id="bf_pin" placeholder="Contoh: 101091"></div>
+            </div>`;
+          const qtyEl = document.getElementById("bf_qty");
+          const hintEl = document.getElementById("bf_priceHint");
+          const upd = () => {
+            const q = clampInt(qtyEl.value, 1);
+            const per = q >= 15 ? 6500 : 7000;
+            hintEl.textContent = `${money(per)}/member (${q >= 15 ? "≥15 pcs" : "<15 pcs"}) • Total: ${money(q * per)}`;
+          };
+          qtyEl.addEventListener("input", upd);
+        } else if(s.mode === "area"){
+          briefBody.innerHTML = `
+            <div class="row2">
+              <div class="field"><div class="label">Nama Toko *</div><input id="bf_nama" placeholder="Nama toko"></div>
+              <div class="field"><div class="label">Kode Toko *</div><input id="bf_kode" placeholder="Contoh: 2G44"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><div class="label">Jumlah Sub</div><input id="bf_sub" placeholder="Contoh: 5 sub"></div>
+              <div class="field">
+                <div class="label">Format *</div>
+                <select id="bf_fmt">
+                  <option value="">Pilih format</option>
+                  <option value="Landscape">Landscape</option>
+                  <option value="Portrait">Portrait</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><div class="label">Link Sharelok</div><input id="bf_link" placeholder="Tempel link Google Maps"></div>`;
+        }
+        briefOverlay.classList.add("open");
+      }
+    });
+
+    briefOverlay.addEventListener("click", (e) => { if(e.target === briefOverlay) briefOverlay.classList.remove("open"); });
+
+    document.getElementById("briefAddBtn").addEventListener("click", () => {
+      if(activeBriefMode === "member"){
+        const q = clampInt(document.getElementById("bf_qty").value, 1);
+        const per = q >= 15 ? 6500 : 7000;
+        const kode = (document.getElementById("bf_kode").value || "-").trim().toUpperCase();
+        const pin = (document.getElementById("bf_pin").value || "-").trim().toUpperCase();
+        addToCart({
+          title: "New Member Fresh",
+          price: q * per,
+          meta: `Kode: ${kode} • PIN: ${pin} • Qty: ${q} (${money(per)}/member)`,
+          sig: `member::${q}::${kode}::${pin}`
         });
-        const json = await res.json();
-        if (json.ok && json.buktiUrl) driveLink = json.buktiUrl;
-      } catch (err) {
-        console.error(err);
+      } else if(activeBriefMode === "area"){
+        const nama = (document.getElementById("bf_nama").value || "").trim();
+        const kode = (document.getElementById("bf_kode").value || "").trim().toUpperCase();
+        const sub = (document.getElementById("bf_sub").value || "-").trim();
+        const fmt = document.getElementById("bf_fmt").value;
+        const link = (document.getElementById("bf_link").value || "-").trim();
+        if(!nama || !kode || !fmt){ alert("Lengkapi Nama Toko, Kode Toko, dan Format dulu."); return; }
+        addToCart({
+          title: "Design Area Coverage",
+          price: 60000,
+          meta: `${nama} (${kode}) • ${sub} • ${fmt}${link !== "-" ? ` • Maps: ${link}` : ""}`,
+          sig: `area::${kode}::${fmt}::${nama}`
+        });
       }
-
-      const header =
-`Halo Admin KALCER RETAIL CORTEX 👋
-
-Saya ingin konfirmasi pemesanan & pembayaran.
-
-Order: ${orderNo}
-Metode Pembayaran: ${PAY_METHOD}
-Nama Pemesan: ${buyer}
-
-Detail Pesanan:
-${lines.map((x,i)=>`${i+1}. ${x}`).join("\n\n")}
-
-Total Pembayaran: ${moneyUpperRpDot(total)}
-
-Link Bukti Pembayaran (Drive):
-${driveLink}
-
-Terima kasih 🙏`;
-
-      payConfirm.textContent = origText;
-      setCart([]);
-      proofData = null;
-      if(payProofFile) payProofFile.value = "";
-      if(payProofPreview) payProofPreview.style.display = "none";
-
-      openWA(header);
-      closeOverlay(payOverlay);
+      briefOverlay.classList.remove("open");
     });
-  }
 
-  // Quick Action Drawer
-  const qaOverlay = $("#qaOverlay"), qaDrawer = $("#qaDrawer");
-  const openQA = () => { if(!qaOverlay||!qaDrawer) return; qaOverlay.classList.add("open"); qaDrawer.classList.add("open"); document.body.style.overflow="hidden"; };
-  const closeQA = () => { if(!qaOverlay||!qaDrawer) return; qaOverlay.classList.remove("open"); qaDrawer.classList.remove("open"); if($$(".overlay.open").length===0 && $$(".drawerOverlay.open").length===0) document.body.style.overflow=""; };
-  if($("#menuBtn")) $("#menuBtn").addEventListener("click", openQA);
-  if($("#qaClose")) $("#qaClose").addEventListener("click", closeQA);
-  if(qaOverlay) qaOverlay.addEventListener("click", closeQA);
-  document.addEventListener("keydown", e => { if(e.key==="Escape") closeQA(); });
-  if($("#qaCart")) $("#qaCart").addEventListener("click", ()=>{ closeQA(); openCart(); });
-  if($("#qaPay"))  $("#qaPay").addEventListener("click", ()=>{ closeQA(); openOverlay(payOverlay); });
-  if($("#qaFlow")) $("#qaFlow").addEventListener("click", ()=>{ closeQA(); alert("Alur Order:\n\n1) Pilih layanan\n2) Isi data\n3) Tambah ke keranjang\n4) Checkout\n5) Scan QRIS & Upload Bukti\n6) Konfirmasi via WhatsApp"); });
-  if($("#qaWA"))   $("#qaWA").addEventListener("click", ()=>{ closeQA(); openWA("Halo Admin KALCER RETAIL CORTEX 👋\n\nSaya ingin bertanya tentang layanan yang tersedia.\n\nTerima kasih 🙏"); });
+    // =====================================================
+    // ============== PAYMENT FLOW (ALL QRIS) ==============
+    // =====================================================
+    const payOverlay = document.getElementById("payOverlay");
+    const payBuyerName = document.getElementById("payBuyerName");
+    const payTotalHint = document.getElementById("payTotalHint");
+    const payProofFile = document.getElementById("payProofFile");
+    const uploadZone = document.getElementById("uploadZone");
+    const uploadTitle = document.getElementById("uploadTitle");
+    const uploadSub = document.getElementById("uploadSub");
+    const payConfirmBtn = document.getElementById("payConfirmBtn");
 
-  // Consult buttons
-  const consultText = {
-    "PPT":  "Halo Admin KALCER RETAIL CORTEX 👋\n\nSaya tertarik untuk konsultasi layanan **BUAT PPT**.\nMohon informasi alur pengerjaan dan estimasi harganya.\n\nTerima kasih 🙏",
-    "FT":   "Halo Admin KALCER RETAIL CORTEX 👋\n\nSaya tertarik untuk konsultasi layanan **JASA PENGERJAAN FT**.\nMohon informasi alur pengerjaan dan estimasi harganya.\n\nTerima kasih 🙏",
-    "PPS":  "Halo Admin KALCER RETAIL CORTEX 👋\n\nSaya tertarik untuk konsultasi layanan **MODUL ANTI FLOP PPS**.\nMohon informasi alur pendampingan dan estimasi harganya.\n\nTerima kasih 🙏",
-    "SUEG": "Halo Admin KALCER RETAIL CORTEX 👋\n\nSaya tertarik untuk konsultasi layanan **MODUL ANTI FLOP SUEGEEERRR**.\nMohon informasi alur pendampingan dan estimasi harganya.\n\nTerima kasih 🙏"
-  };
-  document.addEventListener("click", e => {
-    const b = e.target.closest("[data-consult]");
-    if(!b) return;
-    openWA(consultText[b.getAttribute("data-consult")] || "Halo Admin KALCER RETAIL CORTEX 👋");
-  });
-})();
-</script>
+    const PAYMENT_METHOD = "QRIS";
+    let selectedFile = null;
+    let lastWaUrl = "";
+    let lastMsgText = "";
 
-  <div class="qaOverlay" id="qaOverlay" aria-hidden="true"></div>
-  <aside class="qaDrawer" id="qaDrawer" aria-label="Quick Action" aria-hidden="true">
-    <div class="qaHead">
-      <div class="qaTitle">Quick Action</div>
-      <button class="closeBtn" id="qaClose" aria-label="Tutup Quick Action">
-        <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-      </button>
-    </div>
-    <div class="qaList">
-      <button class="qaBtn" id="qaCart">🛒 Buka Keranjang</button>
-      <button class="qaBtn" id="qaPay">💳 Pembayaran QRIS</button>
-      <button class="qaBtn" id="qaFlow">📋 Alur Order</button>
-      <button class="qaBtn" id="qaWA">💬 Chat Admin</button>
-    </div>
-    <div class="qaFoot">Tips: klik di area gelap untuk menutup menu.</div>
-  </aside>
+    function refreshConfirm(){
+      const ok = payBuyerName.value.trim() && selectedFile;
+      payConfirmBtn.classList.toggle("disabledBtn", !ok);
+    }
+
+    function resetPay(){
+      selectedFile = null;
+      payBuyerName.value = "";
+      payProofFile.value = "";
+      uploadZone.classList.remove("ready");
+      uploadTitle.textContent = "Klik untuk pilih foto / PDF bukti";
+      uploadSub.textContent = "Format: JPG, PNG, atau PDF";
+      refreshConfirm();
+    }
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      const cart = getCart();
+      if(!cart.length){ alert("Keranjang masih kosong."); return; }
+      closeCart();
+      resetPay();
+      payTotalHint.textContent = money(calcCartTotal(cart));
+      payOverlay.classList.add("open");
+    });
+
+    payOverlay.addEventListener("click", (e) => { if(e.target === payOverlay) payOverlay.classList.remove("open"); });
+    payBuyerName.addEventListener("input", refreshConfirm);
+
+    uploadZone.addEventListener("click", () => payProofFile.click());
+    payProofFile.addEventListener("change", () => {
+      selectedFile = (payProofFile.files && payProofFile.files[0]) || null;
+      if(selectedFile){
+        uploadZone.classList.add("ready");
+        uploadTitle.textContent = "File siap dikirim ✓";
+        uploadSub.textContent = selectedFile.name;
+      } else {
+        uploadZone.classList.remove("ready");
+        uploadTitle.textContent = "Klik untuk pilih foto / PDF bukti";
+        uploadSub.textContent = "Format: JPG, PNG, atau PDF";
+      }
+      refreshConfirm();
+    });
+
+    function fileToDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = () => reject(new Error("Gagal membaca file"));
+        r.onload = () => resolve(String(r.result || ""));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function postToSpreadsheet(payload){
+      const res = await fetch(CONFIG.appsScriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch {}
+      if(!res.ok) throw new Error("Gagal terhubung ke server.");
+      if(json && json.status === "error") throw new Error(json.message || "Upload gagal.");
+      const url = json && (json.buktiUrl || json.url || json.fileUrl || json.fileURL || json.link);
+      if(url) return url;
+      const m = text.match(/(https?:\/\/drive\.google\.com\/[^\s"\\]+)/i);
+      return m ? m[1] : "";
+    }
+
+    payConfirmBtn.addEventListener("click", async () => {
+      if(payConfirmBtn.classList.contains("disabledBtn")) return;
+      const cart = getCart();
+      const buyer = payBuyerName.value.trim();
+      const orderNo = makeOrderNo();
+      const total = calcCartTotal(cart);
+
+      const summaryLines = cart.map((it, i) =>
+        `${i+1}) ${it.title} x${it.qty}${it.meta ? `\n   ${it.meta}` : ""}\n   Harga: ${it.price > 0 ? money(it.price * it.qty) : "Konsultasi"}`
+      );
+      const ringkasan = summaryLines.join("\n\n") + `\n\nTOTAL: ${money(total)}\nMETODE: ${PAYMENT_METHOD}`;
+
+      payConfirmBtn.classList.add("disabledBtn");
+      const oldTxt = payConfirmBtn.textContent;
+      payConfirmBtn.textContent = "Mengirim bukti...";
+
+      try {
+        const dataUrl = await fileToDataUrl(selectedFile);
+        const buktiUrl = await postToSpreadsheet({
+          nama: buyer.toUpperCase(),
+          metode: PAYMENT_METHOD,
+          order: orderNo,
+          ringkasan,
+          fileName: selectedFile.name,
+          fileType: selectedFile.type || "application/octet-stream",
+          fileDataUrl: dataUrl
+        });
+
+        let waMsg = `HALO ${CONFIG.brandName.toUpperCase()}, SAYA SUDAH KONFIRMASI PAYMENT\n\n`
+          + `NO ORDER: ${orderNo}\nNAMA: ${buyer.toUpperCase()}\nMETODE: ${PAYMENT_METHOD}\n\n`
+          + summaryLines.join("\n\n")
+          + `\n\nTOTAL: ${money(total)}`;
+        if(buktiUrl) waMsg += `\n\nLINK BUKTI (DRIVE):\n${buktiUrl}`;
+
+        lastMsgText = waMsg;
+        lastWaUrl = `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(waMsg)}`;
+
+        payOverlay.classList.remove("open");
+        setCart([]);
+        resetPay();
+
+        document.getElementById("successMsgPre").textContent = waMsg;
+        document.getElementById("successOverlay").classList.add("open");
+      } catch(err){
+        alert("Gagal: " + (err && err.message ? err.message : err));
+      } finally {
+        payConfirmBtn.textContent = oldTxt;
+        refreshConfirm();
+      }
+    });
+
+    // Success modal buttons (anti popup blocker)
+    const successOverlay = document.getElementById("successOverlay");
+    document.getElementById("successCloseBtn").addEventListener("click", () => successOverlay.classList.remove("open"));
+    successOverlay.addEventListener("click", (e) => { if(e.target === successOverlay) successOverlay.classList.remove("open"); });
+    document.getElementById("openWaBtn").addEventListener("click", () => {
+      if(lastWaUrl) window.location.href = lastWaUrl;
+    });
+    document.getElementById("copyMsgBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(lastMsgText); alert("Teks berhasil disalin."); }
+      catch { alert("Gagal menyalin otomatis, silakan salin manual."); }
+    });
+  </script>
 </body>
 </html>
